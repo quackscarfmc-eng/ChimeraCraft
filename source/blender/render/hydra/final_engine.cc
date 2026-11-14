@@ -113,16 +113,6 @@ const Object *FinalEngine::camera_object() const
 void FinalEngine::set_render_setting(const std::string &key, const pxr::VtValue &val)
 {
   if (STRPREFIX(key.c_str(), "aovToken:")) {
-    /* Custom render-setting overrides can use any key and any type. An
-     * `aovToken:*` value must be a string; previously `UncheckedGet` would
-     * read a non-string VtValue as a std::string (undefined behaviour / crash).
-     * Ignore invalid values instead of letting them reach the delegate. */
-    if (!val.IsHolding<std::string>()) {
-      CLOG_ERROR(LOG_HYDRA_RENDER,
-                 "Ignoring aovToken setting '%s': expected a string value",
-                 key.c_str());
-      return;
-    }
     aov_tokens_.add_overwrite(key.substr(key.find(":") + 1),
                               pxr::TfToken(val.UncheckedGet<std::string>()));
     return;

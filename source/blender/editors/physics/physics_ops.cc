@@ -182,7 +182,6 @@ void ED_operatortypes_physics()
   operatortypes_fluid();
   operatortypes_pointcache();
   operatortypes_dynamicpaint();
-  /* The unfinished PPF contact solver operator was reverted; see README.md. */
 }
 
 void ED_keymap_physics(wmKeyConfig *keyconf)

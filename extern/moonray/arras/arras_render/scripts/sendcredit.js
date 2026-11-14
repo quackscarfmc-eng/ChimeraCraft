@@ -1,1 +1,0 @@
-imageView.sendCredit(1);

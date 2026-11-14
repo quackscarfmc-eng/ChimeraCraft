@@ -30,16 +30,6 @@ set(SRC
   physics_intern.hh
 )
 
-# NOTE: the unfinished in-process ZOZO / PPF contact solver integration
-# ("Step 1.2 Incomplete") was reverted. It was gated behind an OFF-by-default
-# WITH_PPF_CONTACT_SOLVER option, built a Rust staticlib with a Cargo custom
-# command, and exposed only a lifecycle smoke test (begin/end) over a C ABI
-# that accepted Rust-owned scene pointers with no constructors. Its
-# CONFIGURE_DEPENDS glob also named "${PPF_CTS_ROOT}/build.rs", a file that
-# does not exist (the real one is crates/ppf-cts-solver/build.rs). Nothing in
-# this directory now builds, links or defines WITH_PPF_CONTACT_SOLVER. See
-# README.md, "ZOZO / PPF contact solver".
-
 set(LIB
   PRIVATE bf::blenkernel
   PRIVATE bf::blenlib

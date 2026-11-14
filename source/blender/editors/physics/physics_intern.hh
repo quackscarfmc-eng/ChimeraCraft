@@ -137,9 +137,6 @@ void PTCACHE_OT_bake_from_cache(wmOperatorType *ot);
 void PTCACHE_OT_add(wmOperatorType *ot);
 void PTCACHE_OT_remove(wmOperatorType *ot);
 
-/* NOTE: the unfinished PPF contact solver operator (ED_OT_ppf_solver_status)
- * was reverted; see README.md, "ZOZO / PPF contact solver". */
-
 /* `rigidbody_object.cc` */
 
 void RIGIDBODY_OT_object_add(wmOperatorType *ot);

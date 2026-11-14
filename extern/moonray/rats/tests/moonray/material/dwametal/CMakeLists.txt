@@ -1,7 +1,0 @@
-# Copyright 2025 DreamWorks Animation LLC
-# SPDX-License-Identifier: Apache-2.0
-
-add_subdirectory(defaults)
-add_subdirectory(fuzz)
-add_subdirectory(roughness)
-

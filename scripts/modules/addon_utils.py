@@ -72,31 +72,6 @@ def _initialize_once():
             persistent=True,
         )
 
-    # ChimeraCraft: the bundled Hydra render engines (`scripts/addons_core`)
-    # are `bl_info` core add-ons, not extensions, and this fork does not ship
-    # a generated `userdef_default.c`. Without this block a clean
-    # `--factory-startup` profile only exposes EEVEE / Workbench / Cycles, so
-    # selecting "HYDRA_MOONRAY" fails with
-    # `enum "HYDRA_MOONRAY" not found in (...)`. Enable them here using the
-    # same hidden-core mechanism (no saved add-on preferences are needed), but
-    # only when Blender was actually built with Hydra support.
-    # `bpy.app.build_options.usd` is the closest build-time signal available
-    # (WITH_HYDRA requires WITH_USD); only veto when it is explicitly false,
-    # and fall back to True if the attribute is missing in another build.
-    _hydra_available = (
-        hasattr(_bpy.types, "HydraRenderEngine") and
-        bool(getattr(_bpy.app.build_options, "usd", True))
-    )
-    if _hydra_available:
-        for module_name in ("hydra_storm", "hydra_moonray"):
-            enable(
-                module_name,
-                # Ensured by `_initialize_extensions_repos_once`.
-                refresh_handled=True,
-                default_set=False,
-                persistent=True,
-            )
-
     for addon in _preferences.addons:
         if (module_name := addon.module) in _addons_hidden_core:
             continue

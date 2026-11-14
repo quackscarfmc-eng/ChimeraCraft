@@ -17,6 +17,7 @@
 
 #include "hydra/camera_delegate.hh"
 #include "hydra/scene_index.hh"
+#include "hydra/settings.hh"
 #include "hydra/usd_scene_index.hh"
 
 #include "light_tasks_delegate.hh"

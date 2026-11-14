@@ -1180,9 +1180,7 @@ class RENDER_PT_hydra_debug(RenderButtonsPanel, Panel):
     bl_label = "Hydra Debug"
     bl_options = {'DEFAULT_CLOSED'}
     bl_order = 200
-    # Both bundled Hydra delegates share the same scene-export debugging
-    # controls; previously only Storm showed this panel.
-    COMPAT_ENGINES = {'HYDRA_STORM', 'HYDRA_MOONRAY'}
+    COMPAT_ENGINES = {'HYDRA_STORM'}
 
     @classmethod
     def poll(cls, context):

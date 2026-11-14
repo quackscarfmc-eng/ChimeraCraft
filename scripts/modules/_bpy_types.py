@@ -1629,58 +1629,12 @@ class HydraRenderEngine(RenderEngine):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.engine_ptr = None
-        self.engine_error = None
-        self._engine_error_reported = False
 
     def __del__(self):
-        if getattr(self, 'engine_ptr', None):
-            # A missing `_bpy_hydra` (Blender built without Hydra) must not
-            # raise out of a destructor; the failure is reported elsewhere.
-            try:
+        if hasattr(self, 'engine_ptr'):
+            if self.engine_ptr:
                 import _bpy_hydra
-            except ImportError:
-                return
-            _bpy_hydra.engine_free(self.engine_ptr)
-
-    def _report_engine_error(self):
-        """Report a delegate-creation failure once, instead of a silent no-op.
-
-        The C API (`_bpy_hydra.engine_create`) sets the render-result error
-        message and raises; this Python-side report puts the same failure in
-        the Info editor. Report only once: `update()` and `render()` both call
-        this when `engine_ptr` is null.
-        """
-        if getattr(self, "_engine_error_reported", False):
-            return
-        self._engine_error_reported = True
-        message = self.engine_error or (
-            "The Hydra render delegate %r could not be created. "
-            "Check that the delegate and its runtime dependencies are installed "
-            "and discoverable (see the add-on README)." % self.bl_delegate_id
-        )
-        reporter = getattr(self, "report", None)
-        try:
-            if reporter is not None:
-                reporter({'ERROR'}, message)
-                return
-        except Exception:
-            # `report()` may be unavailable in some callbacks (e.g. viewport
-            # draw). Fall through to a console message, which is still far
-            # better than the previous silent no-op.
-            pass
-        print("Hydra render engine: " + message)
-
-    def _create_engine(self, engine_type):
-        self._engine_error_reported = False
-        try:
-            import _bpy_hydra
-            self.engine_ptr = _bpy_hydra.engine_create(self, engine_type, self.bl_delegate_id)
-            self.engine_error = None
-        except Exception as ex:
-            self.engine_ptr = None
-            self.engine_error = str(ex)
-            self._report_engine_error()
-        return self.engine_ptr
+                _bpy_hydra.engine_free(self.engine_ptr)
 
     def get_render_settings(self, engine_type):
         """
@@ -1701,19 +1655,14 @@ class HydraRenderEngine(RenderEngine):
         :param depsgraph: Evaluated dependency graph.
         :type depsgraph: :class:`Depsgraph`
         """
+        import _bpy_hydra
+
         engine_type = 'PREVIEW' if self.is_preview else 'FINAL'
         if not self.engine_ptr:
-            self._create_engine(engine_type)
+            self.engine_ptr = _bpy_hydra.engine_create(self, engine_type, self.bl_delegate_id)
         if not self.engine_ptr:
-            # Do not silently return: surface the stored failure.
-            self._report_engine_error()
             return
 
-        # Import only after a delegate exists. When Blender is built without
-        # Hydra, `_bpy_hydra` is missing: `_create_engine()` above catches that
-        # ImportError and reports it once. Importing it at the top of `update()`
-        # would instead raise an uncaught ImportError before any reporting.
-        import _bpy_hydra
         _bpy_hydra.engine_update(self.engine_ptr, depsgraph, None)
 
         for key, val in self.get_render_settings('PREVIEW' if self.is_preview else 'FINAL').items():
@@ -1725,9 +1674,6 @@ class HydraRenderEngine(RenderEngine):
         :type depsgraph: :class:`Depsgraph`
         """
         if not self.engine_ptr:
-            # `update()` normally creates the engine; if it did not, report
-            # the failure instead of returning a blank result silently.
-            self._report_engine_error()
             return
 
         import _bpy_hydra
@@ -1741,15 +1687,12 @@ class HydraRenderEngine(RenderEngine):
         :param depsgraph: Evaluated dependency graph.
         :type depsgraph: :class:`Depsgraph`
         """
+        import _bpy_hydra
         if not self.engine_ptr:
-            self._create_engine('VIEWPORT')
+            self.engine_ptr = _bpy_hydra.engine_create(self, 'VIEWPORT', self.bl_delegate_id)
         if not self.engine_ptr:
-            self._report_engine_error()
             return
 
-        # See `update()`: keep the import behind the delegate-creation guard so
-        # a missing `_bpy_hydra` is reported, not raised uncaught.
-        import _bpy_hydra
         _bpy_hydra.engine_update(self.engine_ptr, depsgraph, context)
 
         for key, val in self.get_render_settings('VIEWPORT').items():
@@ -1763,7 +1706,6 @@ class HydraRenderEngine(RenderEngine):
         :type depsgraph: :class:`Depsgraph`
         """
         if not self.engine_ptr:
-            self._report_engine_error()
             return
 
         import _bpy_hydra

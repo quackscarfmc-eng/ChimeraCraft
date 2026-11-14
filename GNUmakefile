@@ -47,10 +47,6 @@ Project Files
 Package Targets
 
    * package_archive:   Build an archive package.
-   * package_appimage:  Assemble a MoonRay-enabled AppImage from an install
-                        configured with WITH_MOONRAY=ON. Requires
-                        APPIMAGETOOL=<path-to-appimagetool>. See
-                        build_files/cmake/moonray.cmake.
 
 Testing Targets
    Not associated with building Blender.
@@ -497,33 +493,6 @@ help: .FORCE
 package_archive: .FORCE
 	make -C "$(BUILD_DIR)" -s package_archive
 	@echo archive in "$(BUILD_DIR)/release"
-
-
-# -----------------------------------------------------------------------------
-# MoonRay-enabled AppImage
-#
-# The MoonRay payload is installed by build_files/cmake/moonray.cmake into
-# $(BUILD_DIR)/package/appimage. This target adds the Blender installation and
-# runs appimagetool. Configure with WITH_MOONRAY=ON and MOONRAY_ROOT pointing
-# at a built OpenMoonRay install tree first.
-#
-package_appimage: .FORCE
-	@if [ -z "$(APPIMAGETOOL)" ] || [ ! -x "$(APPIMAGETOOL)" ] ; then \
-		echo "package_appimage requires APPIMAGETOOL=<path-to-appimagetool>" >&2 ; \
-		exit 1 ; \
-	fi
-	@$(CMAKE_CONFIG)
-	$(BUILD_COMMAND) -C "$(BUILD_DIR)" -j $(NPROCS) install
-	@if [ ! -d "$(BUILD_DIR)/package/appimage/usr/lib/moonray/installs/openmoonray/plugin/pxr" ] ; then \
-		echo "No MoonRay payload staged. Configure with -DWITH_MOONRAY=ON -DMOONRAY_ROOT=..." >&2 ; \
-		exit 1 ; \
-	fi
-	@mkdir -p "$(BUILD_DIR)/package/appimage/usr/bin"
-	@cp -a "$(BUILD_DIR)/bin/." "$(BUILD_DIR)/package/appimage/usr/bin/"
-	@mkdir -p "$(BUILD_DIR)/release"
-	@echo "Assembling AppImage ..."
-	@$(APPIMAGETOOL) "$(BUILD_DIR)/package/appimage" "$(BUILD_DIR)/release/Blender-MoonRay.AppImage"
-	@echo AppImage in "$(BUILD_DIR)/release"
 
 
 # -----------------------------------------------------------------------------

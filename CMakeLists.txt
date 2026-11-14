@@ -81,25 +81,11 @@ include(build_files/cmake/macros.cmake)
 # There are some circumstances where the git checkout doesn't grab
 # the files from LFS but produces small pointer files. The build system
 # does not pick up on this, and at runtime blender will throw a strange
-# error while it is trying to load the startup.blend file. Check that the
-# file is over 1KB in size and error out otherwise.
-#
-# NOTE: the check used to be wrapped in `if(EXISTS ...)`, which meant a
-# *totally missing* startup.blend was silently skipped and the diagnostic
-# never fired. Report a missing file clearly at configure time instead of
-# failing later at install with an opaque
-# "Unable to open ... No such file or directory".
-set(_startup_blend "${CMAKE_SOURCE_DIR}/release/datafiles/startup.blend")
-if(NOT EXISTS "${_startup_blend}")
-  message(WARNING
-    "Missing release/datafiles/startup.blend (and likely preview*.blend, the "
-    "splash image and brush essentials). The binary Blender release assets "
-    "have not been restored in this checkout. The build will still configure, "
-    "but installation and startup will fail until the matching Blender 5.2 "
-    "release data files are restored; see README.md, 'Build notes and "
-    "limitations'.")
-else()
-  file(SIZE "${_startup_blend}" startup_size)
+# error while it is trying to load the startup.blend file. For now just
+# check this file is over 1KB in size, and throw out a fatal error otherwise.
+
+if(EXISTS ${CMAKE_SOURCE_DIR}/release/datafiles/startup.blend)
+  file(SIZE ${CMAKE_SOURCE_DIR}/release/datafiles/startup.blend startup_size)
   if(${startup_size} LESS 1024)
     message(FATAL_ERROR
       "Detected incomplete startup blend, likely due to missing Git LFS checkout.\n"
@@ -108,24 +94,6 @@ else()
   endif()
   unset(startup_size)
 endif()
-unset(_startup_blend)
-
-# Report any other absent release data files that the install step consumes.
-#
-# Only `splash.png` is embedded (see
-# source/blender/editors/datafiles/CMakeLists.txt and
-# wm_splash_screen.cc); there is no `splash_2x.png` in the 5.2 release or in
-# this tree, so do not require one.
-file(GLOB _preview_blends "${CMAKE_SOURCE_DIR}/release/datafiles/preview*.blend")
-set(_splash_image "${CMAKE_SOURCE_DIR}/release/datafiles/splash.png")
-if(NOT _preview_blends OR NOT EXISTS "${_splash_image}")
-  message(WARNING
-    "Missing preview*.blend and/or splash.png under release/datafiles/. "
-    "These are required by the install step; restore them from the matching "
-    "Blender 5.2 release before packaging.")
-endif()
-unset(_preview_blends)
-unset(_splash_image)
 
 
 # -----------------------------------------------------------------------------
@@ -330,11 +298,6 @@ Enable Legacy IK solver (only disable for development)"
 option(WITH_FFTW3 "Enable FFTW3 support (Used for ocean sim, compositor glare & convolve, and audio effects)" ON)
 option(WITH_PUGIXML "Enable PugiXML support (Used for OpenImageIO, Grease Pencil SVG export)" ON)
 option(WITH_BULLET "Enable Bullet (Physics Engine)" ON)
-# OpenMoonRay cannot be built as a sub-directory of Blender (it is a standalone
-# project). WITH_MOONRAY instead installs a prebuilt, ABI-compatible MoonRay
-# runtime into the AppImage layout; see build_files/cmake/moonray.cmake.
-option(WITH_MOONRAY "Bundle an externally built OpenMoonRay runtime into the AppImage" OFF)
-set(MOONRAY_ROOT "" CACHE PATH "Path to a built OpenMoonRay install tree (used when WITH_MOONRAY=ON)")
 option(WITH_SYSTEM_BULLET "\
 Use the system's Bullet library (currently unsupported due to missing features in upstream)"
   OFF
@@ -1416,21 +1379,6 @@ set_and_warn_dependency(WITH_FFTW3 WITH_RUBBERBAND OFF)
 
 if(NOT WITH_CYCLES)
   set(WITH_CYCLES_OSL OFF)
-endif()
-
-if(WITH_MOONRAY)
-  # Fail early with a clear message; build_files/cmake/moonray.cmake performs
-  # the full validation (USD/Hydra, MOONRAY_ROOT, required subdirectories).
-  if(NOT WITH_USD OR NOT WITH_HYDRA)
-    message(FATAL_ERROR
-      "WITH_MOONRAY requires WITH_USD=ON and WITH_HYDRA=ON."
-    )
-  endif()
-  if(NOT MOONRAY_ROOT)
-    message(FATAL_ERROR
-      "WITH_MOONRAY requires -DMOONRAY_ROOT=<path-to-built-openmoonray-install>."
-    )
-  endif()
 endif()
 
 # don't store paths to libs for portable distribution
@@ -2574,10 +2522,6 @@ setup_heavy_lib_pool()
 # CPack for generating packages
 
 include(build_files/cmake/packaging.cmake)
-
-# Install the (externally built) OpenMoonRay runtime into the AppImage payload
-# when WITH_MOONRAY=ON. See build_files/cmake/moonray.cmake.
-include(build_files/cmake/moonray.cmake)
 
 
 # -----------------------------------------------------------------------------

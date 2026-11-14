@@ -71,10 +71,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(CPACK_SET_DESTDIR "true")
     set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "${PROJECT_DESCRIPTION}")
     set(CPACK_PACKAGE_RELOCATABLE "false")
-    # Blender itself is GPL-2.0-or-later; the vendored OpenMoonRay /
-    # ppf-contact-solver trees are Apache-2.0. Keep this in sync with README.md
-    # and the SPDX headers in source/.
-    set(CPACK_RPM_PACKAGE_LICENSE "GPL-2.0-or-later AND Apache-2.0")
+    set(CPACK_RPM_PACKAGE_LICENSE "GPLv2+ and Apache 2.0")
     set(CPACK_RPM_PACKAGE_GROUP "Amusements/Multimedia")
     set(CPACK_RPM_USER_BINARY_SPECFILE "${CMAKE_SOURCE_DIR}/build_files/package_spec/rpm/blender.spec.in")
   endif()
@@ -97,7 +94,7 @@ if(WIN32)
 
   # Even though we no longer display this, we still need to set it otherwise it'll throw an error
   # during the msi build.
-  set(CPACK_RESOURCE_FILE_LICENSE ${CMAKE_SOURCE_DIR}/release/license/spdx/GPL-2.0-or-later.txt)
+  set(CPACK_RESOURCE_FILE_LICENSE ${CMAKE_SOURCE_DIR}/release/license/spdx/GPL-3.0-or-later.txt)
   set(CPACK_WIX_PRODUCT_ICON ${CMAKE_SOURCE_DIR}/release/windows/icons/winblender.ico)
 
   set(BLENDER_NAMESPACE_GUID "507F933F-5898-404A-9A05-18282FD491A6")
