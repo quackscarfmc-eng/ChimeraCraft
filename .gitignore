@@ -1,0 +1,21 @@
+# Vendored third-party repositories (nested git repos, kept outside the
+# ChimeraCraft/Blender history on purpose).
+# OpenMoonRay is a shallow clone of https://github.com/OpenMoonRay/openmoonray
+# placed here for the MoonRay renderer integration. It carries its own .git,
+# so we ignore it at the parent level to avoid an accidental gitlink entry.
+extern/openmoonray/
+# ppf-contact-solver: shallow clone of https://github.com/st-tech/ppf-contact-solver
+# (Apache-2.0 reference contact solver). Same nested-repo treatment.
+extern/ppf-contact-solver/
+# flamenco: shallow clone of https://projects.blender.org/studio/flamenco
+# (Blender Studio render-farm manager, GPL-3.0). Same nested-repo treatment.
+extern/flamenco/
+# fluidx3d: shallow clone of https://github.com/ProjectPhysX/FluidX3D
+# (GPU fluid simulation, master branch). Same nested-repo treatment.
+extern/fluidx3d/
+# continuum_flow: shallow clone of https://github.com/lutzr2000/Continuum_Flow
+# Same nested-repo treatment.
+extern/continuum_flow/
+
+# Project AI memory / workspace data.
+.workbuddy-ai/
